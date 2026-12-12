@@ -1,24 +1,34 @@
-from KB import knowledge_base
+import json
+
 from embeddings import embed, cosine_similarity
 
-'''
-for doc in knowledge_base:
-    print(doc['text'])
-'''
 
-embeddings = {}
-for doc in knowledge_base:
-    embeddings[doc['id']] = embed(doc['text'])
+def retrieve(question, k=2):
+    with open("index.json", encoding="utf-8") as file:
+        index = json.load(file)
 
-#print(embeddings)
+    question_vector = embed(question)
 
-question_embed = embed("Where can I find Groundswell?")
-for doc_id, text in embeddings.items():
-    print(doc_id, cosine_similarity(question_embed,text))
+    results = []
 
+    for doc in index:
+        score = cosine_similarity(
+            question_vector,
+            doc["vector"]
+        )
 
-'''
-print(retrieve("I forgot my password"))
+        results.append({
+            "id": doc["id"],
+            "text": doc["text"],
+            "score": score
+        })
 
-print(retrieve("How do I connect a printer?"))
-'''
+    results.sort(
+        key=lambda item: item["score"],
+        reverse=True
+    )
+
+    return results[:k]
+
+if __name__ == "__main__":
+    print(retrieve("Where can I find Groundswell?"))
