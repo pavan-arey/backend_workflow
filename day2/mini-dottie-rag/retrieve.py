@@ -12,9 +12,9 @@ for doc in knowledge_base:
 
 #print(embeddings)
 
-
+question_embed = embed("Where can I find Groundswell?")
 for doc_id, text in embeddings.items():
-    print(doc_id, cosine_similarity(embed("Where can I find Groundswell?"),text))
+    print(doc_id, cosine_similarity(question_embed,text))
 
 
 '''
